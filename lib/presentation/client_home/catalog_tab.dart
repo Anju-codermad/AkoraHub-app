@@ -980,6 +980,58 @@ class _CatalogTabState extends ConsumerState<CatalogTab> {
           // ne traîne derrière (le bandeau ci-dessus est maintenant
           // autonome, pas un calque plein écran).
 
+          // --- Moyens de paiement acceptés (30/11, demande explicite :
+          // "mes clients est heureux de savoir qu'elle peut faire
+          // paiement facilement") — même liste que le pied de page du
+          // site web (MVola, Orange Money, Airtel Money, virement
+          // bancaire), juste pour rassurer, pas un sélecteur ; le vrai
+          // choix du moyen de paiement reste dans l'écran de paiement.
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(4.w, 1.5.h, 4.w, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Paiements acceptés',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 0.8.h),
+                  SizedBox(
+                    height: 4.5.h,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: const [
+                        _PaymentBadge(
+                          logoAsset: 'assets/images/payment_mvola.jpg',
+                          label: 'MVola',
+                        ),
+                        SizedBox(width: 8),
+                        _PaymentBadge(
+                          logoAsset: 'assets/images/payment_orange_money.jpg',
+                          label: 'Orange Money',
+                        ),
+                        SizedBox(width: 8),
+                        _PaymentBadge(
+                          logoAsset: 'assets/images/payment_airtel_money.jpg',
+                          label: 'Airtel Money',
+                        ),
+                        SizedBox(width: 8),
+                        _PaymentBadge(
+                          icon: Icons.account_balance_outlined,
+                          label: 'Virement bancaire',
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
           // --- Raccourci recherche (04/08, déplacé le 26/10 hors du hero,
           // puis transformé le 26/10 en vrai champ de texte — demande
           // explicite : un tap ne doit plus quitter l'Accueil). La
@@ -2318,6 +2370,50 @@ class _StockBadge extends StatelessWidget {
           color: theme.colorScheme.onErrorContainer,
           fontWeight: FontWeight.w600,
         ),
+      ),
+    );
+  }
+}
+
+/// Petite pastille "moyen de paiement accepté" (logo ou icône + libellé),
+/// affichée à l'accueil entre le hero et la recherche — voir le
+/// commentaire au-dessus de son utilisation dans `_CatalogTabState.build`.
+class _PaymentBadge extends StatelessWidget {
+  final String? logoAsset;
+  final IconData? icon;
+  final String label;
+
+  const _PaymentBadge({this.logoAsset, this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (logoAsset != null)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: Image.asset(logoAsset!, width: 18, height: 18, fit: BoxFit.cover),
+            )
+          else if (icon != null)
+            Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+        ],
       ),
     );
   }
