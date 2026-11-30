@@ -136,6 +136,7 @@ jobs:
         run: flutter build appbundle --release --android-skip-build-dependency-validation
         env:
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+          FACEBOOK_CLIENT_TOKEN: ${{ secrets.FACEBOOK_CLIENT_TOKEN }}
 
       - name: Compiler l'APK (release) — pour test/installation directe
         # --split-per-abi (11/08) : aligné sur Codemagic, qui produit
@@ -149,6 +150,7 @@ jobs:
         run: flutter build apk --release --split-per-abi --android-skip-build-dependency-validation
         env:
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+          FACEBOOK_CLIENT_TOKEN: ${{ secrets.FACEBOOK_CLIENT_TOKEN }}
 
       - name: Publier sur Google Play (production, déploiement progressif 20%)
         # 28/10, demande explicite : automatiser la publication Play Store

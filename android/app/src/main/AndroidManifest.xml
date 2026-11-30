@@ -40,6 +40,19 @@
         <meta-data
                 android:name="com.google.android.geo.API_KEY"
                 android:value="${mapsApiKey}" />
+        <!-- Mesure des publicités Meta (App Events, 30/11) — voir
+             lib/core/analytics/meta_app_events.dart. Le SDK Facebook reste
+             éteint tant que l'utilisateur n'a pas accepté : pas de
+             démarrage automatique, pas d'évènements automatiques, pas
+             d'identifiant publicitaire. Le jeton client vient de la
+             variable FACEBOOK_CLIENT_TOKEN au build (build.gradle) ; vide,
+             le SDK ne démarre jamais et l'app fonctionne normalement. -->
+        <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@string/facebook_app_id"/>
+        <meta-data android:name="com.facebook.sdk.ClientToken" android:value="${facebookClientToken}"/>
+        <meta-data android:name="com.facebook.sdk.AutoInitEnabled" android:value="false"/>
+        <meta-data android:name="com.facebook.sdk.AutoLogAppEventsEnabled" android:value="false"/>
+        <meta-data android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled" android:value="false"/>
+        <meta-data android:name="com.facebook.sdk.AutoLogMetaDataEnabled" android:value="false"/>
         <activity
                 android:name=".MainActivity"
                 android:exported="true"

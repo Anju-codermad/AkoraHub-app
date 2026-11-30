@@ -66,6 +66,11 @@ android {
         // ajoute déjà de son côté (fait échouer le merge du manifest avec
         // "no value for <applicationName>").
         manifestPlaceholders.put("mapsApiKey", System.getenv("MAPS_API_KEY") ?: "")
+        // Jeton client de l'application Meta « AkoraHub » (App Events,
+        // 30/11) — variable FACEBOOK_CLIENT_TOKEN du build (Codemagic :
+        // groupe akorahub_secrets ; GitHub : secret du même nom). Vide si
+        // absente : le SDK Facebook ne démarre pas, l'app marche quand même.
+        manifestPlaceholders.put("facebookClientToken", System.getenv("FACEBOOK_CLIENT_TOKEN") ?: "")
     }
 
     signingConfigs {

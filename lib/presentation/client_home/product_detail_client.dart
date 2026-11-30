@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sizer/sizer.dart';
 
+import '../../core/analytics/meta_app_events.dart';
 import '../../core/formation/formation_repo.dart';
 import '../../core/notifications/product_stock_alert_repo.dart';
 import '../../core/products/stock_settings_repo.dart';
@@ -60,6 +61,14 @@ class _ProductDetailClientState extends ConsumerState<ProductDetailClient> {
     _loadPhotos();
     _loadAcademieLink();
     _loadStockSetting();
+    final id = widget.product['id'];
+    if (id != null) {
+      MetaAppEvents.viewContent(
+        id: id.toString(),
+        name: widget.product['name'] as String?,
+        price: widget.product['price_detail'] as num?,
+      );
+    }
   }
 
   Future<void> _loadStockSetting() async {

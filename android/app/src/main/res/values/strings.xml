@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">akora_fanadiovana</string>
+    <!-- Application Meta « AkoraHub » (App Events, 30/11). Pas un secret. -->
+    <string name="facebook_app_id" translatable="false">1603608171201168</string>
 
 </resources>

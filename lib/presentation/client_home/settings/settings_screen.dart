@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sizer/sizer.dart';
 
+import '../../../core/analytics/meta_app_events.dart';
 import '../../../core/chat/chat_bubble_settings_repo.dart';
 import '../../../core/chat/chat_bubble_style.dart';
 import '../../../core/localization/app_translations.dart';
@@ -208,6 +209,11 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           SizedBox(height: 2.h),
+          // Mesure des publicités Meta (30/11) — masqué hors Android.
+          if (MetaAppEvents.isSupported) ...[
+            const Card(child: MetaConsentTile()),
+            SizedBox(height: 2.h),
+          ],
           Card(
             child: ListTile(
               leading: const Icon(Icons.help_outline),

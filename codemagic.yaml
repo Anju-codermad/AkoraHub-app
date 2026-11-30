@@ -17,6 +17,9 @@ workflows:
         #   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD  (optionnel — signature release)
         #   MAPS_API_KEY  (optionnel — suivi de livraison Google Maps,
         #     lu directement par android/app/build.gradle via System.getenv)
+        #   FACEBOOK_CLIENT_TOKEN  (optionnel — mesure des publicités Meta,
+        #     30/11 : Meta for Developers -> app « AkoraHub » -> Paramètres
+        #     -> Avancé -> Sécurité -> Token client ; lu par build.gradle)
         #   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY  (optionnel — upload de
         #     l'APK sur Cloudflare R2 pour le lien de mise à jour stable,
         #     24/08). Les pages HTML publiques (docs/formation-access/) ne

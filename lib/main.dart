@@ -9,6 +9,7 @@ import 'dart:async';
 
 import '../core/analytics/activity_tracker.dart';
 import '../core/analytics/analytics_service.dart';
+import '../core/analytics/meta_app_events.dart';
 import '../core/app_export.dart';
 import '../core/auth/global_auth_listener.dart';
 import '../core/chat/presence_helper.dart';
@@ -95,6 +96,10 @@ void main() async {
   // déjà visible. Si google-services.json est absent, échoue en
   // silence (try/catch dans le service) sans rien casser.
   PushNotificationService.initialize();
+
+  // Mesure des publicités Meta (30/11) : redémarre le SDK seulement si
+  // l'utilisateur a déjà accepté. Sans "await", ne retarde rien.
+  MetaAppEvents.init();
 
   // Vérification de mise à jour in-app (04/08) — même raison que
   // ci-dessus pour ne pas "await" : ne doit jamais retarder le premier

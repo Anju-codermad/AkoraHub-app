@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../analytics/meta_app_events.dart';
+
 /// Un article du panier client.
 class CartItem {
   /// Toujours l'ID du vrai produit (`products.id`) — jamais celui d'une
@@ -46,6 +48,7 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
   CartNotifier() : super([]);
 
   void addItem(CartItem newItem) {
+    MetaAppEvents.addToCart(newItem);
     final index = state.indexWhere((i) => i.cartKey == newItem.cartKey);
     if (index >= 0) {
       final updated = [...state];

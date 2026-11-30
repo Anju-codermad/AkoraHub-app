@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:sizer/sizer.dart';
 
+import '../../core/analytics/meta_app_events.dart';
 import '../../core/offline/connectivity_provider.dart';
 import '../../core/offline/offline_order_queue.dart';
 import '../../core/payment/mobile_money_withdrawal_fee.dart';
@@ -75,6 +76,10 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   void initState() {
     super.initState();
     _loadAvailablePaymentMethods();
+    MetaAppEvents.initiatedCheckout(
+      ref.read(cartProvider),
+      widget.subtotal + (widget.deliveryFee ?? 0),
+    );
   }
 
   @override
@@ -175,6 +180,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
           },
         );
 
+        MetaAppEvents.purchase(cart, total);
         ref.read(cartProvider.notifier).clear();
 
         if (!mounted) return;
@@ -245,6 +251,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 .toList(),
           );
 
+      MetaAppEvents.purchase(cart, total);
       ref.read(cartProvider.notifier).clear();
 
       if (!mounted) return;

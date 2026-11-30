@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/analytics/meta_app_events.dart';
 import '../../core/localization/app_translations.dart';
 import '../../core/offline/connectivity_provider.dart';
 import '../../core/offline/offline_order_queue.dart';
@@ -59,6 +60,10 @@ class _ClientHomeState extends ConsumerState<ClientHome> {
     // fermée) — le listener de connectivité ci-dessous prend le relais
     // pour les changements pendant que l'app est ouverte.
     OfflineOrderQueue.trySync();
+    // Mesure des publicités Meta (30/11) : demande d'accord, une seule fois.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeAskMetaConsent(context);
+    });
   }
 
   @override
