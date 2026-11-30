@@ -116,6 +116,10 @@ workflows:
         # de frais de bande passante sortante. Optionnel : ignoré si les
         # secrets ne sont pas configurés.
         script: |
+          if [ -n "$CM_BRANCH" ] && [ "$CM_BRANCH" != "main" ]; then
+            echo "Build de test sur la branche $CM_BRANCH : étape ignorée (seule main publie la mise à jour)."
+            exit 0
+          fi
           if [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_SECRET_ACCESS_KEY" ]; then
             echo "R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY non configurés — étape ignorée."
             exit 0
@@ -139,6 +143,10 @@ workflows:
         # réellement réussi, sinon repli sur les Releases GitHub (même
         # logique côté GitHub Actions ; migré de Netlify vers R2 le 24/08).
         script: |
+          if [ -n "$CM_BRANCH" ] && [ "$CM_BRANCH" != "main" ]; then
+            echo "Build de test sur la branche $CM_BRANCH : étape ignorée (seule main publie la mise à jour)."
+            exit 0
+          fi
           if [ -z "$UPDATE_VERSION_WEBHOOK_SECRET" ]; then
             echo "UPDATE_VERSION_WEBHOOK_SECRET non configuré — étape ignorée."
             exit 0
