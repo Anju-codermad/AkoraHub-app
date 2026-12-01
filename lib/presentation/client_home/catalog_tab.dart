@@ -1821,6 +1821,12 @@ class _CatalogTabState extends ConsumerState<CatalogTab> {
                       const AssetImage('assets/images/qalypro_logo.png'),
                 ),
                 _SocialLinkButton(
+                  label: 'ComptivA',
+                  url: 'https://comptiva.pages.dev/',
+                  avatarImage:
+                      const AssetImage('assets/images/comptiva_logo.webp'),
+                ),
+                _SocialLinkButton(
                   label: 'WhatsApp',
                   url: 'https://wa.me/261340874696',
                   backgroundColor: const Color(0xFF25D366),
