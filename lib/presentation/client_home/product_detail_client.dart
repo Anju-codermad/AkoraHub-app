@@ -342,15 +342,17 @@ class _ProductDetailClientState extends ConsumerState<ProductDetailClient> {
             icon: const Icon(Icons.share_outlined),
             tooltip: 'Partager',
             onPressed: () {
-              // Lien produit partageable (24/08) — ouvre directement la
-              // fiche si AkoraHub est déjà installée, sinon propose le
-              // téléchargement (voir docs/formation-access/produit.html
-              // et core/deeplink/deep_link_service.dart).
-              final link =
-                  'https://groupe-akora.com/produit.html?id=${p['id']}';
+              // Lien partagé (01/12/2026, Julio : « changer le lien vers
+              // l'application pour augmenter le nombre d'utilisateurs ») :
+              // groupe-akora.com/app ouvre Google Play sur Android pour
+              // installer AkoraHub, et la fiche produit ailleurs. L'aperçu
+              // Messenger/WhatsApp garde la photo et le prix du produit
+              // (voir functions/app.js du site).
+              final link = 'https://groupe-akora.com/app?id=${p['id']}';
               SharePlus.instance.share(ShareParams(
                 text: '${p['name'] ?? 'Ce produit'} — '
-                    '${_currency.format(priceDetail)}$unitSuffix sur AkoraHub\n$link',
+                    '${_currency.format(priceDetail)}$unitSuffix sur AkoraHub\n'
+                    "Téléchargez l'application pour commander : $link",
               ));
             },
           ),
