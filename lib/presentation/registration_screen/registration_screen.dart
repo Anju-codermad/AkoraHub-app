@@ -16,7 +16,7 @@ import './email_otp_verification_screen.dart';
 
 /// Écran d'inscription pour les clients (hôtel, hôpital, entreprise,
 /// particulier), en 2 étapes :
-/// 1) Identité (secteur, nom, prénom, société, date de naissance)
+/// 1) Identité (secteur, nom, prénom, société, certification 18 ans+)
 /// 2) Coordonnées (email, téléphone, mot de passe, conditions)
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -45,14 +45,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
   bool _showPassword = false;
-  DateTime? _birthDate;
+  bool _confirmedAdult = false;
   bool _acceptedTerms = false;
   String _phoneCountryIso = 'MG';
 
   String _clientType = 'particulier';
-  String? _gender;
   File? _avatarFile;
   bool _isLoading = false;
 
@@ -72,7 +70,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
-    _confirmPasswordController.dispose();
     _privacyPolicyRecognizer.dispose();
     super.dispose();
   }
@@ -108,43 +105,15 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     return null;
   }
 
-  /// Vérifie que la date de naissance correspond à un âge d'au moins 18
-  /// ans — l'app vend des produits chimiques/insecticides, une
-  /// vérification d'âge minimale est raisonnable pour la création de
-  /// compte.
-  String? _validateBirthDate() {
-    if (_birthDate == null) return 'La date de naissance est obligatoire';
-    final now = DateTime.now();
-    var age = now.year - _birthDate!.year;
-    final hasHadBirthdayThisYear = (now.month > _birthDate!.month) ||
-        (now.month == _birthDate!.month && now.day >= _birthDate!.day);
-    if (!hasHadBirthdayThisYear) age--;
-    if (age < 18) return 'Vous devez avoir au moins 18 ans';
-    return null;
-  }
-
-  Future<void> _pickBirthDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(now.year - 25, now.month, now.day),
-      firstDate: DateTime(now.year - 100),
-      lastDate: now,
-      helpText: 'Date de naissance',
-    );
-    if (picked != null) {
-      setState(() => _birthDate = picked);
-    }
-  }
-
-  String _formatDate(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
-
   void _goToStep2() {
     if (!_step1FormKey.currentState!.validate()) return;
-    final birthDateError = _validateBirthDate();
-    if (birthDateError != null) {
-      _showError(birthDateError);
+    // Case à cocher d'auto-déclaration (30/11, simplifie l'inscription) —
+    // remplace l'ancien sélecteur de date de naissance complet : même
+    // garantie légale (auto-déclaration, pas de vérification réelle dans
+    // les deux cas), mais instantané au lieu de faire défiler 100 ans
+    // dans un calendrier.
+    if (!_confirmedAdult) {
+      _showError('Vous devez certifier avoir 18 ans ou plus');
       return;
     }
     setState(() => _currentStep = 1);
@@ -232,8 +201,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         'phone': _phoneController.text.trim().isEmpty
             ? null
             : _phoneController.text.trim(),
-        'birth_date': _birthDate?.toIso8601String().split('T').first,
-        'gender': _gender,
       };
 
       if (!mounted) return;
@@ -506,45 +473,26 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             ),
             SizedBox(height: 2.h),
 
-            InkWell(
-              onTap: _pickBirthDate,
-              child: InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Date de naissance',
-                  suffixIcon: Icon(Icons.calendar_today_outlined),
-                ),
-                child: Text(
-                  _birthDate == null
-                      ? 'Sélectionner une date'
-                      : _formatDate(_birthDate!),
-                  style: _birthDate == null
-                      ? TextStyle(color: theme.colorScheme.onSurfaceVariant)
-                      : null,
-                ),
-              ),
-            ),
-            SizedBox(height: 2.h),
-
-            // Sexe (12/08, demande explicite) : optionnel, même principe
-            // que la date de naissance — utile pour les statistiques
-            // démographiques (voir customer_management_real.dart).
-            Text('Sexe (optionnel)', style: theme.textTheme.labelLarge),
-            SizedBox(height: 1.h),
-            Wrap(
-              spacing: 2.w,
-              runSpacing: 1.h,
+            // Case à cocher d'auto-déclaration d'âge (30/11, demande
+            // explicite : simplifier l'inscription) — remplace l'ancien
+            // sélecteur de date de naissance complet, même garantie légale
+            // (auto-déclaration) mais instantané.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ChoiceChip(
-                  label: const Text('Homme'),
-                  selected: _gender == 'homme',
-                  onSelected: (selected) =>
-                      setState(() => _gender = selected ? 'homme' : null),
+                Checkbox(
+                  value: _confirmedAdult,
+                  onChanged: (v) =>
+                      setState(() => _confirmedAdult = v ?? false),
                 ),
-                ChoiceChip(
-                  label: const Text('Femme'),
-                  selected: _gender == 'femme',
-                  onSelected: (selected) =>
-                      setState(() => _gender = selected ? 'femme' : null),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 1.5.h),
+                    child: Text(
+                      'Je certifie avoir 18 ans ou plus',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -638,21 +586,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               validator: (v) {
                 if (v == null || v.length < 8) {
                   return 'Au moins 8 caractères';
-                }
-                return null;
-              },
-            ),
-            SizedBox(height: 2.h),
-
-            TextFormField(
-              controller: _confirmPasswordController,
-              obscureText: !_showPassword,
-              decoration: const InputDecoration(
-                labelText: 'Confirmer le mot de passe',
-              ),
-              validator: (v) {
-                if (v != _passwordController.text) {
-                  return 'Les mots de passe ne correspondent pas';
                 }
                 return null;
               },
