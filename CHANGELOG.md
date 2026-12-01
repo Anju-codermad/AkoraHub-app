@@ -1691,3 +1691,6 @@
 
 ## 2026-12-01 15:31 UTC — Claude
 - Merge main into feature branch (`693cc7b`)
+
+## 2026-12-01 15:34 UTC — Claude
+- Merge main into feature branch (`a38cf33`)
