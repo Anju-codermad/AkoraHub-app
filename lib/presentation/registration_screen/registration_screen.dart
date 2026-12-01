@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/client_types.dart';
 import '../../core/notifications/push_notification_service.dart';
 import '../../core/supabase/supabase_config.dart';
+import '../authentication_screen/widgets/social_login_widget.dart';
 import './email_otp_verification_screen.dart';
 
 /// Écran d'inscription pour les clients (hôtel, hôpital, entreprise,
@@ -160,6 +161,42 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeInOut,
     );
+  }
+
+  /// Inscription en un tap via Google/Facebook (01/12, demande explicite —
+  /// référence Claude.ai : "j'ai cliqué juste le bouton continuer avec
+  /// Google") : même mécanique OAuth déjà utilisée côté connexion (voir
+  /// `authentication_screen.dart` > `_handleSocialLogin`) — Supabase crée
+  /// le compte automatiquement au premier usage d'un fournisseur OAuth, il
+  /// n'y a pas de distinction connexion/inscription à faire ici. La suite
+  /// (navigation vers l'accueil) est gérée par l'écoute `onAuthStateChange`
+  /// déjà posée dans `authentication_screen.dart` : cet écran est
+  /// atteint depuis là via `Navigator.pushNamed` (pas `pushReplacement`),
+  /// donc cet écran-là reste monté en dessous et capte bien l'événement.
+  Future<void> _handleSocialSignup(String provider) async {
+    HapticFeedback.selectionClick();
+
+    final oauthProvider = switch (provider) {
+      'google' => OAuthProvider.google,
+      'facebook' => OAuthProvider.facebook,
+      _ => null,
+    };
+    if (oauthProvider == null) return;
+
+    if (!SupabaseConfig.isConfigured) {
+      _showError('Connexion au serveur indisponible. Réessayez.');
+      return;
+    }
+
+    try {
+      await SupabaseConfig.client.auth.signInWithOAuth(
+        oauthProvider,
+        redirectTo: 'io.supabase.akorahub://login-callback/',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      _showError('Impossible de lancer la connexion $provider.');
+    }
   }
 
   Future<void> _handleRegister() async {
@@ -355,6 +392,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 3.h),
+
+            // Inscription en un tap (01/12, demande explicite) — voir
+            // _handleSocialSignup ci-dessus. Le reste du formulaire devient
+            // inutile si ça réussit (redirection automatique vers
+            // l'accueil), donc placé tout en haut plutôt qu'en bas.
+            SocialLoginWidget(
+              onSocialLogin: _handleSocialSignup,
+              translations: const {'or_continue_with': 'Ou remplir le formulaire'},
+              dividerPosition: SocialLoginDividerPosition.below,
             ),
             SizedBox(height: 3.h),
 

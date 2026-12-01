@@ -1,70 +1,81 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
 
+/// Où placer le séparateur "OU" par rapport aux boutons Google/Facebook —
+/// `above` (par défaut, écran de connexion : le formulaire email/mot de
+/// passe vient avant) ou `below` (écran d'inscription, 01/12 : les
+/// boutons sont mis en avant tout en haut, le formulaire manuel devient
+/// l'alternative secondaire en dessous).
+enum SocialLoginDividerPosition { above, below }
+
 /// Social login options widget
 class SocialLoginWidget extends StatelessWidget {
   final Function(String) onSocialLogin;
   final Map<String, String> translations;
+  final SocialLoginDividerPosition dividerPosition;
 
   const SocialLoginWidget({
     super.key,
     required this.onSocialLogin,
     required this.translations,
+    this.dividerPosition = SocialLoginDividerPosition.above,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Column(
+    final divider = Row(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Divider(
-                color: theme.colorScheme.outline.withValues(alpha: 0.5),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4.w),
-              child: Text(
-                (translations['or_continue_with'] ?? 'Or continue with')
-                    .toUpperCase(),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  letterSpacing: 1.0,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            Expanded(
-              child: Divider(
-                color: theme.colorScheme.outline.withValues(alpha: 0.5),
-              ),
-            ),
-          ],
+        Expanded(
+          child: Divider(
+            color: theme.colorScheme.outline.withValues(alpha: 0.5),
+          ),
         ),
-        SizedBox(height: 2.5.h),
-        Row(
-          children: [
-            Expanded(
-              child: _SocialButton(
-                onTap: () => onSocialLogin('google'),
-                label: 'Google',
-                icon: const _GoogleGlyph(),
-              ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4.w),
+          child: Text(
+            (translations['or_continue_with'] ?? 'Or continue with')
+                .toUpperCase(),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              letterSpacing: 1.0,
+              fontWeight: FontWeight.w600,
             ),
-            SizedBox(width: 4.w),
-            Expanded(
-              child: _SocialButton(
-                onTap: () => onSocialLogin('facebook'),
-                label: 'Facebook',
-                icon: const Icon(Icons.facebook, color: Color(0xFF1877F2), size: 22),
-              ),
-            ),
-          ],
+          ),
+        ),
+        Expanded(
+          child: Divider(
+            color: theme.colorScheme.outline.withValues(alpha: 0.5),
+          ),
         ),
       ],
+    );
+
+    final buttons = Row(
+      children: [
+        Expanded(
+          child: _SocialButton(
+            onTap: () => onSocialLogin('google'),
+            label: 'Google',
+            icon: const _GoogleGlyph(),
+          ),
+        ),
+        SizedBox(width: 4.w),
+        Expanded(
+          child: _SocialButton(
+            onTap: () => onSocialLogin('facebook'),
+            label: 'Facebook',
+            icon: const Icon(Icons.facebook, color: Color(0xFF1877F2), size: 22),
+          ),
+        ),
+      ],
+    );
+
+    return Column(
+      children: dividerPosition == SocialLoginDividerPosition.above
+          ? [divider, SizedBox(height: 2.5.h), buttons]
+          : [buttons, SizedBox(height: 2.5.h), divider],
     );
   }
 }
