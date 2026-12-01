@@ -78,6 +78,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Mettre en cache les dépendances Gradle
+        # 01/12 : les 5 derniers builds (depuis le 23/11) échouaient tous
+        # avec la même cause — "Received status code 429 from server: Too
+        # Many Requests" de repo.maven.apache.org en téléchargeant les
+        # plugins Kotlin Gradle. Sans cache, CHAQUE build retélécharge
+        # l'intégralité de Maven Central/Gradle Plugin Portal depuis zéro,
+        # ce qui multiplie les chances de tomber sur cette limite
+        # (partagée entre tous les runners GitHub Actions du monde). Ce
+        # cache élimine la plupart de ces téléchargements une fois chaud.
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Installer Flutter
         uses: subosito/flutter-action@v2
         with:
