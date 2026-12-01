@@ -1679,3 +1679,6 @@
 
 ## 2026-11-30 15:37 UTC — Claude
 - Afficher les moyens de paiement acceptés à l'accueil (`d3c9f6d`)
+
+## 2026-12-01 03:05 UTC — Claude
+- Merge main into feature branch (`b4fd4a4`)
