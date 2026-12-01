@@ -1676,3 +1676,6 @@
 
 ## 2026-11-30 08:34 UTC — Anju-codermad
 - Merge pull request #33 from Anju-codermad/claude/analyses-labo (`cd8c4c7`)
+
+## 2026-11-30 15:37 UTC — Claude
+- Afficher les moyens de paiement acceptés à l'accueil (`d3c9f6d`)
