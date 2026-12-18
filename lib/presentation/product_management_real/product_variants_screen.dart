@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:sizer/sizer.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/reference_data/reference_table_cache.dart';
 import '../../core/storage/r2_photo_uploader.dart';
@@ -577,6 +578,23 @@ class _ProductVariantsScreenState
           .delete()
           .eq('id', id);
       _loadAll();
+    } on PostgrestException catch (e) {
+      if (!mounted) return;
+      // Code 23503 = violation de clé étrangère (18/12) : cette variante a
+      // déjà été commandée ou incluse dans un devis (order_items.variant_id
+      // / quote_items.variant_id, voir supabase/phase4_schema.sql) —
+      // Postgres refuse la suppression pour ne pas casser cet historique.
+      // Message spécifique plutôt que le "Erreur lors de la suppression."
+      // générique d'avant, qui ne disait pas pourquoi ni quoi faire.
+      final message = e.code == '23503'
+          ? 'Impossible de supprimer : cette variante a déjà été '
+              'commandée ou incluse dans un devis. Mettez son stock à 0 '
+              'pour la rendre indisponible sans perdre l\'historique des '
+              'commandes passées.'
+          : 'Erreur lors de la suppression : ${e.message}';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), duration: const Duration(seconds: 6)),
+      );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
