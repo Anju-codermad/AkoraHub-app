@@ -1833,10 +1833,17 @@ class _CatalogTabState extends ConsumerState<CatalogTab> {
                   svgPath:
                       'M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm0 18.06h-.01a8.15 8.15 0 0 1-4.15-1.14l-.3-.18-3.11.82.83-3.03-.19-.31a8.14 8.14 0 0 1-1.25-4.33c0-4.5 3.66-8.16 8.17-8.16 2.18 0 4.23.85 5.77 2.39a8.1 8.1 0 0 1 2.39 5.78c0 4.5-3.67 8.16-8.15 8.16Zm4.48-6.11c-.25-.12-1.45-.71-1.67-.8-.22-.08-.39-.12-.55.13-.16.24-.63.79-.78.96-.14.16-.29.18-.53.06-.25-.12-1.04-.38-1.98-1.21-.73-.65-1.23-1.46-1.37-1.7-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.31-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.13 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.09.47-.07 1.45-.59 1.65-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.28Z',
                 ),
-                // Adresse de commandes (19/12) : bons de commande, cartes
-                // fiscales, cahiers des charges ; arrive dans Akora AI.
+                // E-mail général (Gmail, questions) et adresse de commandes
+                // (bons de commande, cartes fiscales ; arrive dans Akora AI).
                 _SocialLinkButton(
                   label: 'E-mail',
+                  url: 'mailto:akorafanadiovana@gmail.com',
+                  backgroundColor: const Color(0xFF5F6368),
+                  svgPath:
+                      'M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z',
+                ),
+                _SocialLinkButton(
+                  label: 'Commandes',
                   url: 'mailto:commandes@groupe-akora.com',
                   backgroundColor: const Color(0xFF0F766E),
                   svgPath:
